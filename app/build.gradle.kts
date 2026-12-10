@@ -17,11 +17,27 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    signingConfigs {
+        create("release") {
+            val storePath = providers.environmentVariable("CAMERAX_KEYSTORE").orNull
+            if (storePath != null && file(storePath).exists()) {
+                storeFile = file(storePath)
+                storePassword = providers.environmentVariable("CAMERAX_KEYSTORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("CAMERAX_KEY_ALIAS").orNull
+                keyPassword = providers.environmentVariable("CAMERAX_KEY_PASSWORD").orNull
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (providers.environmentVariable("CAMERAX_KEYSTORE").orNull != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
@@ -73,6 +89,8 @@ dependencies {
     implementation("androidx.camera:camera-effects:" + camerax)
 
     implementation("androidx.exifinterface:exifinterface:1.3.7")
+
+    testImplementation("junit:junit:4.13.2")
 
     implementation("androidx.media3:media3-transformer:1.5.1")
     implementation("androidx.media3:media3-effect:1.5.1")

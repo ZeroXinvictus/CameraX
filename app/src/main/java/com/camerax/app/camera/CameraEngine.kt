@@ -521,6 +521,7 @@ class CameraEngine(
     private fun takeStill(wantsLive: Boolean) {
         val capture = imageCapture ?: return
         if (_state.value.capturing) return
+        if (wantsLive) stillRequestAt = SystemClock.elapsedRealtime()
         _state.value = _state.value.copy(capturing = true)
         capture.takePicture(
             cameraExecutor,
@@ -559,8 +560,13 @@ class CameraEngine(
             delay(700)
             val clip = awaitLiveSegment()
             if (clip != null && clip.size > 1024) {
+                val offsetMicros = if (stillRequestAt > liveSegmentStartedAt) {
+                    (stillRequestAt - liveSegmentStartedAt) * 1000L
+                } else {
+                    0L
+                }
                 val motion = withContext(Dispatchers.IO) {
-                    MotionPhotoWriter.build(processed, clip, 0L)
+                    MotionPhotoWriter.build(processed, clip, offsetMicros)
                 }
                 val uri = withContext(Dispatchers.IO) {
                     MediaStoreSaver.saveImage(context, motion, "$base.jpg")
@@ -600,12 +606,16 @@ class CameraEngine(
 
     private var liveSegment: Recording? = null
     private var liveBytes: Deferred<ByteArray?>? = null
+    private var liveSegmentStartedAt = 0L
+    private var stillRequestAt = 0L
 
     private fun startLiveSegment() {
         val capture = videoCapture ?: return
         val file = File(context.cacheDir, "live_${SystemClock.elapsedRealtime()}.mp4")
         val deferred = CompletableDeferred<ByteArray?>()
         liveBytes = deferred
+        liveSegmentStartedAt = SystemClock.elapsedRealtime()
+        stillRequestAt = 0L
         val pending = capture.output.prepareRecording(context, FileOutputOptions.Builder(file).build())
         liveSegment = pending.start(cameraExecutor) { event ->
             if (event is VideoRecordEvent.Finalize) {

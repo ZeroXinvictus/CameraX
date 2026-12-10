@@ -77,6 +77,28 @@ export ANDROID_HOME=/opt/android-sdk
 ./gradlew assembleDebug
 ```
 
+## Tests
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+`MotionPhotoWriterTest` verifies the Motion Photo container writer: the appended video payload lands at the expected offset, the Container XMP directory carries the correct item semantics, mime types, lengths and presentation timestamp, any pre-existing XMP block is removed, and a build without video data returns the original image unchanged.
+
+## Release signing
+
+The release variant is signed with a dedicated keystore when the signing environment variables are present, and falls back to the debug key otherwise:
+
+```bash
+export CAMERAX_KEYSTORE=/path/to/camerax-release.jks
+export CAMERAX_KEYSTORE_PASSWORD=...
+export CAMERAX_KEY_ALIAS=...
+export CAMERAX_KEY_PASSWORD=...
+./gradlew assembleRelease
+```
+
+The same variables are read by the CI workflow, so adding them as repository secrets produces a properly signed release artifact.
+
 ## CI
 
 `.github/workflows/android.yml` runs on every push and pull request, installs JDK 17 and the Android SDK, builds both debug and release APKs, and uploads them as `CameraX-debug` and `CameraX-release` artifacts.
