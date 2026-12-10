@@ -55,6 +55,7 @@ data class CameraUiState(
     val gridEnabled: Boolean = false,
     val timerSeconds: Int = 0,
     val countdown: Int = 0,
+    val emulatedUltraWide: Boolean = false,
     val levelEnabled: Boolean = false,
     val frontCamera: Boolean = false,
     val cameraReady: Boolean = false,

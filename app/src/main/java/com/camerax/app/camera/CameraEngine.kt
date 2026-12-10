@@ -161,20 +161,60 @@ class CameraEngine(
 
     fun setLens(lens: Lens) {
         if (_state.value.lens == lens) return
-        val target = when (lens) {
-            Lens.ULTRA_WIDE -> lensPlan.ultraWide
-            Lens.TELE -> lensPlan.tele
-            Lens.WIDE -> lensPlan.main
-        }
-        if (target == null && lens != Lens.WIDE) {
-            if (lens == Lens.ULTRA_WIDE) {
-                _state.value = _state.value.copy(lens = Lens.WIDE)
-                setZoomRatio(0.5f)
+        when (lens) {
+            Lens.ULTRA_WIDE -> {
+                val target = lensPlan.ultraWide
+                if (target != null) {
+                    _state.value = _state.value.copy(
+                        lens = lens,
+                        emulatedUltraWide = false,
+                        zoomRatio = 1f,
+                        zoomLabel = "0.5",
+                    )
+                    bindUseCases(forceSelector = target.selector)
+                } else {
+                    _state.value = _state.value.copy(
+                        lens = lens,
+                        emulatedUltraWide = true,
+                        zoomRatio = 0.5f,
+                        zoomLabel = "0.5",
+                    )
+                    setZoomRatio(0.5f)
+                }
             }
-            return
+            Lens.TELE -> {
+                val target = lensPlan.tele
+                if (target != null) {
+                    _state.value = _state.value.copy(
+                        lens = lens,
+                        zoomRatio = 1f,
+                        zoomLabel = "2.0",
+                    )
+                    bindUseCases(forceSelector = target.selector)
+                } else {
+                    _state.value = _state.value.copy(lens = Lens.WIDE, zoomRatio = 1f, zoomLabel = "1.0")
+                    setZoomRatio(2f)
+                }
+            }
+            Lens.WIDE -> {
+                val target = lensPlan.main
+                _state.value = _state.value.copy(
+                    lens = lens,
+                    emulatedUltraWide = false,
+                    zoomRatio = 1f,
+                    zoomLabel = "1.0",
+                )
+                bindUseCases(forceSelector = target?.selector)
+            }
         }
-        _state.value = _state.value.copy(lens = lens, zoomRatio = 1f, zoomLabel = "1.0")
-        bindUseCases(forceSelector = target?.selector)
+    }
+
+    fun applyZoomPreset(ratio: Float) {
+        when {
+            ratio <= 0.6f -> setLens(Lens.ULTRA_WIDE)
+            ratio >= 1.9f -> setLens(Lens.TELE)
+            else -> setLens(Lens.WIDE)
+        }
     }
 
     fun setZoomRatio(ratio: Float) {
@@ -507,7 +547,7 @@ class CameraEngine(
     private suspend fun finishPhoto(rawJpeg: ByteArray, wantsLive: Boolean) {
         val state = _state.value
         val filterId = lastFilterId
-        val needsFov = state.lens == Lens.ULTRA_WIDE && !lensPlan.hasUltraWide
+        val needsFov = state.emulatedUltraWide
         val processed = withContext(Dispatchers.IO) {
             var bytes = rawJpeg
             if (needsFov) bytes = expandFieldOfView(bytes)

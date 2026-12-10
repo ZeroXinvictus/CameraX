@@ -165,7 +165,7 @@ fun CameraScreen(
                 recordingMillis = state.recordingMillis,
                 countdown = state.countdown,
                 capturing = state.capturing,
-                onZoomChange = { engine.setZoomRatio(it) },
+                onZoomChange = { engine.applyZoomPreset(it) },
                 onShutterClick = { engine.capturePhoto() },
                 onGalleryClick = onGalleryClick,
                 onFilterClick = { filtersExpanded = !filtersExpanded },
