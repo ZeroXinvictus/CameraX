@@ -66,6 +66,7 @@ fun CameraScreen(
     val state by engine.state.collectAsStateWithLifecycle()
     var focusIndicator by remember { mutableStateOf<FocusIndicator?>(null) }
     var sheetVisible by remember { mutableStateOf(false) }
+    var galleryVisible by remember { mutableStateOf(false) }
     var filtersExpanded by remember { mutableStateOf(false) }
     var timerSeconds by remember { mutableStateOf(0) }
     var previewSize by remember { mutableStateOf(IntSize.Zero) }
@@ -105,7 +106,7 @@ fun CameraScreen(
                     },
                     onSettingsClick = { sheetVisible = true },
                     onSwitchCameraClick = { engine.switchCamera() },
-                    onGalleryClick = onGalleryClick
+                    onGalleryClick = { galleryVisible = true }
                 )
             }
 
@@ -159,7 +160,7 @@ fun CameraScreen(
             }
 
             BottomControlRow(
-                zoomRatio = state.zoomRatio,
+                zoomRatio = state.zoomDisplay,
                 mode = state.mode,
                 recording = state.recording,
                 recordingMillis = state.recordingMillis,
@@ -167,11 +168,16 @@ fun CameraScreen(
                 capturing = state.capturing,
                 onZoomChange = { engine.applyZoomPreset(it) },
                 onShutterClick = { engine.capturePhoto() },
-                onGalleryClick = onGalleryClick,
+                onGalleryClick = { galleryVisible = true },
                 onFilterClick = { filtersExpanded = !filtersExpanded },
                 filtersExpanded = filtersExpanded
             )
         }
+
+        GallerySheet(
+            visible = galleryVisible,
+            onDismiss = { galleryVisible = false }
+        )
 
         state.errorMessage?.let { message ->
             ErrorBanner(

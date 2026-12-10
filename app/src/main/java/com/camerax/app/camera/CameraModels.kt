@@ -47,6 +47,7 @@ data class CameraUiState(
     val flash: FlashMode = FlashMode.OFF,
     val lens: Lens = Lens.WIDE,
     val zoomRatio: Float = 1f,
+    val zoomDisplay: Float = 1f,
     val zoomLabel: String = "1.0",
     val recording: Boolean = false,
     val recordingMillis: Long = 0L,

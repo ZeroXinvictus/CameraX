@@ -169,6 +169,7 @@ class CameraEngine(
                         lens = lens,
                         emulatedUltraWide = false,
                         zoomRatio = 1f,
+                        zoomDisplay = 0.5f,
                         zoomLabel = "0.5",
                     )
                     bindUseCases(forceSelector = target.selector)
@@ -176,10 +177,10 @@ class CameraEngine(
                     _state.value = _state.value.copy(
                         lens = lens,
                         emulatedUltraWide = true,
-                        zoomRatio = 0.5f,
+                        zoomRatio = 1f,
+                        zoomDisplay = 0.5f,
                         zoomLabel = "0.5",
                     )
-                    setZoomRatio(0.5f)
                 }
             }
             Lens.TELE -> {
@@ -187,12 +188,19 @@ class CameraEngine(
                 if (target != null) {
                     _state.value = _state.value.copy(
                         lens = lens,
+                        emulatedUltraWide = false,
                         zoomRatio = 1f,
+                        zoomDisplay = 2f,
                         zoomLabel = "2.0",
                     )
                     bindUseCases(forceSelector = target.selector)
                 } else {
-                    _state.value = _state.value.copy(lens = Lens.WIDE, zoomRatio = 1f, zoomLabel = "1.0")
+                    _state.value = _state.value.copy(
+                        lens = Lens.WIDE,
+                        emulatedUltraWide = false,
+                        zoomDisplay = 2f,
+                        zoomLabel = "2.0",
+                    )
                     setZoomRatio(2f)
                 }
             }
@@ -202,6 +210,7 @@ class CameraEngine(
                     lens = lens,
                     emulatedUltraWide = false,
                     zoomRatio = 1f,
+                    zoomDisplay = 1f,
                     zoomLabel = "1.0",
                 )
                 bindUseCases(forceSelector = target?.selector)
@@ -223,7 +232,12 @@ class CameraEngine(
         val max = zoomState?.maxZoomRatio ?: 10f
         val effective = ratio.coerceIn(min, max)
         camera?.cameraControl?.setZoomRatio(effective)
-        _state.value = _state.value.copy(zoomRatio = effective, zoomLabel = zoomLabel(effective))
+        _state.value = _state.value.copy(
+            zoomRatio = effective,
+            zoomDisplay = effective,
+            zoomLabel = zoomLabel(effective),
+            emulatedUltraWide = false,
+        )
     }
 
     fun focusAt(meteringPoint: MeteringPoint) {

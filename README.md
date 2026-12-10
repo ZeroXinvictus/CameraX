@@ -43,6 +43,10 @@ Native Android camera application built on AndroidX CameraX, Jetpack Compose and
 - Photo filters are baked into the JPEG on the IO dispatcher before the file is written to MediaStore.
 - Video filters run through media3 Transformer using an `RgbMatrix` implementation that reuses the exact same matrix values as the photo path, so a grade looks identical in stills and footage.
 
+### Gallery
+
+A capture strip opens from the thumbnail and control sheet, reading back the app's own MediaStore entries so photos and videos taken in the session are immediately browsable inside the app.
+
 ### Standard camera behaviour
 - PHOTO, VIDEO, NIGHT and PRO modes.
 - Flash cycle across off, auto, on and torch, with torch driven through `CameraControl.enableTorch`.
