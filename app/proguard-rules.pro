@@ -1,0 +1,3 @@
+-keep class androidx.camera.** { *; }
+-keep class com.camerax.app.** { *; }
+-dontwarn com.google.guava.**
