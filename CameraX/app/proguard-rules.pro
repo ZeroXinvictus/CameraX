@@ -1,0 +1,4 @@
+-keep class androidx.camera.** { *; }
+-keep interface androidx.camera.** { *; }
+-dontwarn androidx.camera.**
+-keep class com.camerax.app.model.** { *; }
